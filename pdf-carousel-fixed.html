@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Carousel - Fixed</title>
+</head>
+<body style="background: #f5f5f5; padding: 40px 0;">
+
+<div class="pdf-carousel" data-autoplay="true" data-interval="4500" aria-roledescription="carousel">
+  <div class="pdf-carousel__viewport">
+    <div class="pdf-carousel__track">
+      <div class="pdf-carousel__slide">
+        <img src="https://cdn.prod.website-files.com/68c1084e137e63873a526f0f/6980ae95a1cd564074e71c57_antler_creatives_hub_page_1.png" alt="Antler Creatives Hub - Page 1" loading="lazy">
+      </div>
+      <div class="pdf-carousel__slide">
+        <img src="https://cdn.prod.website-files.com/68c1084e137e63873a526f0f/6980ae95d762a14109e49b78_antler_creatives_hub_page_3.png" alt="Antler Creatives Hub - Page 2" loading="lazy">
+      </div>
+      <div class="pdf-carousel__slide">
+        <img src="https://cdn.prod.website-files.com/68c1084e137e63873a526f0f/6980ae95d762a14109e49b78_antler_creatives_hub_page_3.png" alt="Antler Creatives Hub - Page 3" loading="lazy">
+      </div>
+      <div class="pdf-carousel__slide">
+        <img src="https://cdn.prod.website-files.com/68c1084e137e63873a526f0f/6980ae957ee5fdc92dd7930e_antler_creatives_hub_page_5.png" alt="Antler Creatives Hub - Page 4" loading="lazy">
+      </div>
+      <div class="pdf-carousel__slide">
+        <img src="https://cdn.prod.website-files.com/68c1084e137e63873a526f0f/6980ae95834729f58aee77b4_antler_creatives_hub_page_2.png" alt="Antler Creatives Hub - Page 5" loading="lazy">
+      </div>
+    </div>
+
+    <!-- Buttons moved INSIDE viewport so they can't get clipped by parent containers -->
+    <button class="pdf-carousel__btn pdf-carousel__btn--prev" type="button" aria-label="Previous slide">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <button class="pdf-carousel__btn pdf-carousel__btn--next" type="button" aria-label="Next slide">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 6 15 12 9 18"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <div class="pdf-carousel__dots" role="tablist" aria-label="Choose slide"></div>
+</div>
+
+<style>
+  .pdf-carousel {
+    position: relative;
+    width: min(900px, 92vw);
+    margin: 18px auto;
+
+    --btn-size: 44px;
+    --btn-inset: 12px;        /* buttons sit inside viewport */
+    --radius: 16px;
+    --page-aspect: 1 / 1.414; /* A4-ish portrait */
+    --frame-pad: 14px;        /* inner padding so content has margins */
+    --frame-bg: #ffffff;
+  }
+
+  .pdf-carousel__viewport {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--frame-bg);
+
+    aspect-ratio: var(--page-aspect);
+    max-height: min(72vh, 760px);
+
+    padding: var(--frame-pad);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+
+    /* iOS-friendly touch handling */
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .pdf-carousel__track {
+    display: flex;
+    height: 100%;
+    transition: transform 350ms ease;
+    will-change: transform;
+  }
+
+  .pdf-carousel__slide {
+    flex: 0 0 100%;
+    height: 100%;
+  }
+
+  /* Fit full page into the padded viewport (no cropping) */
+  .pdf-carousel__slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: none; /* allows swipes on iOS over the image */
+  }
+
+  /* Arrow buttons: perfectly centered with SVG icons */
+  .pdf-carousel__btn {
+    position: absolute;
+    /* FIX #1: Use calc to account for viewport padding */
+    top: calc(50% + var(--frame-pad) / 2);
+    transform: translateY(-50%);
+    width: var(--btn-size);
+    height: var(--btn-size);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10; /* FIX #2: Higher z-index to ensure buttons are on top */
+
+    /* FIX #3: Proper centering with flexbox */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    padding: 0;
+
+    /* FIX #4: Ensure buttons receive touch/click events */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(255,255,255,0.2);
+
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+
+    /* Smooth hover transition */
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  /* FIX #5: Ensure SVG is properly sized and centered */
+  .pdf-carousel__btn svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .pdf-carousel__btn--prev { left: calc(var(--btn-inset) + var(--frame-pad)); }
+  .pdf-carousel__btn--next { right: calc(var(--btn-inset) + var(--frame-pad)); }
+
+  /* Hover/active states for better feedback */
+  @media (hover: hover) {
+    .pdf-carousel__btn:hover {
+      background: rgba(0,0,0,0.7);
+    }
+  }
+
+  .pdf-carousel__btn:active {
+    transform: translateY(-50%) scale(0.95);
+    background: rgba(0,0,0,0.8);
+  }
+
+  .pdf-carousel__dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  .pdf-carousel__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    background: rgba(0,0,0,0.25);
+    transition: background 0.2s ease;
+  }
+
+  .pdf-carousel__dot[aria-selected="true"] {
+    background: rgba(0,0,0,0.75);
+  }
+
+  @media (max-width: 768px) {
+    .pdf-carousel {
+      width: min(900px, 94vw);
+      --radius: 14px;
+      --frame-pad: 12px;
+      --btn-inset: 10px;
+    }
+    .pdf-carousel__viewport {
+      max-height: min(68vh, 680px);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pdf-carousel {
+      width: 94vw;
+      margin: 14px auto;
+      --btn-size: 42px;
+      --radius: 12px;
+      --frame-pad: 10px;
+      --btn-inset: 8px;
+    }
+    .pdf-carousel__viewport {
+      max-height: min(62vh, 560px);
+    }
+
+    .pdf-carousel__btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .pdf-carousel__dots { gap: 6px; margin-top: 10px; }
+    .pdf-carousel__dot { width: 8px; height: 8px; }
+  }
+</style>
+
+<script>
+(() => {
+  const root =
+    document.currentScript?.closest(".pdf-carousel") ||
+    document.querySelector(".pdf-carousel:last-of-type");
+  if (!root) return;
+
+  const track = root.querySelector(".pdf-carousel__track");
+  const slides = Array.from(root.querySelectorAll(".pdf-carousel__slide"));
+  const prevBtn = root.querySelector(".pdf-carousel__btn--prev");
+  const nextBtn = root.querySelector(".pdf-carousel__btn--next");
+  const dotsWrap = root.querySelector(".pdf-carousel__dots");
+  const viewport = root.querySelector(".pdf-carousel__viewport");
+
+  let index = 0;
+  let timer = null;
+
+  // Build dots (avoid duplicates if Webflow re-renders)
+  dotsWrap.innerHTML = "";
+  slides.forEach((_, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "pdf-carousel__dot";
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
+    dot.addEventListener("click", () => goTo(i, true));
+    dotsWrap.appendChild(dot);
+  });
+
+  const dots = Array.from(dotsWrap.querySelectorAll(".pdf-carousel__dot"));
+
+  function setSelectedDot(i) {
+    dots.forEach((d, idx) => d.setAttribute("aria-selected", String(idx === i)));
+  }
+
+  function goTo(i, userAction = false) {
+    index = (i + slides.length) % slides.length;
+    track.style.transform = `translateX(${-index * 100}%)`;
+    setSelectedDot(index);
+    if (userAction) restartAutoplay();
+  }
+
+  function next() { goTo(index + 1, true); }
+  function prev() { goTo(index - 1, true); }
+
+  // FIX #6: Handle button clicks with proper event handling for mobile
+  function handleButtonClick(btn, action) {
+    if (!btn) return;
+
+    // Use both click and touchend for maximum compatibility
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation(); // FIX: Prevent event from bubbling to viewport
+      action();
+    });
+
+    // FIX #7: Explicit touch handling for iOS Safari
+    btn.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      // Prevent double-firing with click event
+      if (e.cancelable) {
+        action();
+      }
+    }, { passive: false }); // passive: false so we can preventDefault
+
+    // FIX #8: Stop pointer events from reaching viewport
+    btn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+    btn.addEventListener("pointerup", (e) => {
+      e.stopPropagation();
+    });
+  }
+
+  handleButtonClick(nextBtn, next);
+  handleButtonClick(prevBtn, prev);
+
+  // ---- Mobile support: use BOTH Pointer Events + Touch Events (Safari reliability) ----
+  let startX = 0, startY = 0, tracking = false;
+  let swipeTarget = null; // FIX #9: Track what element started the swipe
+
+  function isButton(el) {
+    return el && (el.closest('.pdf-carousel__btn') !== null);
+  }
+
+  function start(clientX, clientY, target) {
+    // FIX #10: Don't start swipe tracking if user touched a button
+    if (isButton(target)) {
+      tracking = false;
+      return;
+    }
+    tracking = true;
+    startX = clientX;
+    startY = clientY;
+    swipeTarget = target;
+  }
+
+  function end(clientX, clientY) {
+    if (!tracking) return;
+    tracking = false;
+    swipeTarget = null;
+
+    const dx = clientX - startX;
+    const dy = clientY - startY;
+
+    // Ignore vertical scroll gestures
+    if (Math.abs(dy) > Math.abs(dx)) return;
+
+    // Swipe threshold
+    if (Math.abs(dx) > 40) {
+      dx < 0 ? next() : prev();
+    }
+  }
+
+  // Pointer events (Chrome/Edge/Firefox)
+  viewport.addEventListener("pointerdown", (e) => {
+    // FIX #11: Skip if event originated from a button
+    if (isButton(e.target)) return;
+    start(e.clientX, e.clientY, e.target);
+    // FIX #12: Don't use setPointerCapture - it breaks button clicks on mobile
+  }, { passive: true });
+
+  viewport.addEventListener("pointerup", (e) => {
+    if (isButton(e.target)) return;
+    end(e.clientX, e.clientY);
+  }, { passive: true });
+
+  viewport.addEventListener("pointercancel", () => {
+    tracking = false;
+    swipeTarget = null;
+  }, { passive: true });
+
+  // Touch events (Safari/iOS fallback)
+  viewport.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    // FIX #13: Skip if touch started on a button
+    if (isButton(e.target)) return;
+    const t = e.touches[0];
+    start(t.clientX, t.clientY, e.target);
+  }, { passive: true });
+
+  viewport.addEventListener("touchend", (e) => {
+    // FIX #14: Skip if touch ended on a button
+    if (isButton(e.target)) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    end(t.clientX, t.clientY);
+  }, { passive: true });
+
+  // Autoplay
+  const autoplay = root.getAttribute("data-autoplay") === "true";
+  const interval = Number(root.getAttribute("data-interval") || 4500);
+
+  function startAutoplay() {
+    if (!autoplay) return;
+    stopAutoplay();
+    timer = setInterval(() => goTo(index + 1), interval);
+  }
+
+  function stopAutoplay() {
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  function restartAutoplay() {
+    stopAutoplay();
+    startAutoplay();
+  }
+
+  // Pause on hover only for devices that support hover
+  const canHover = window.matchMedia?.("(hover: hover)").matches;
+  if (canHover) {
+    root.addEventListener("mouseenter", stopAutoplay);
+    root.addEventListener("mouseleave", startAutoplay);
+  }
+
+  // Init
+  goTo(0);
+  startAutoplay();
+})();
+</script>
+
+</body>
+</html>
